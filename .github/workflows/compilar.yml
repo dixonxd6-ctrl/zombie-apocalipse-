@@ -1,0 +1,37 @@
+
+name: Compilar Zombie Apocalypse
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extraer proyecto
+        run: |
+          unzip -q ZombieApocalypse_1.4.1_Proyecto_Completo.zip -d proyecto
+          chmod +x proyecto/gradlew
+
+      - name: Compilar mod
+        working-directory: proyecto
+        run: ./gradlew build --no-daemon
+
+      - name: Guardar archivo JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: zombieapocalypse-jar
+          path: proyecto/build/libs/*.jar
+          if-no-files-found: error
+          
