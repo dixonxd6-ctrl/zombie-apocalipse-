@@ -24,6 +24,11 @@ jobs:
           unzip -q ZombieApocalypse_1.4.1_Proyecto_Completo.zip -d proyecto
           chmod +x proyecto/gradlew
 
+      - name: Configurar Gradle 8.8
+        working-directory: proyecto
+        run: |
+          sed -i 's#distributionUrl=.*#distributionUrl=https\://services.gradle.org/distributions/gradle-8.8-bin.zip#' gradle/wrapper/gradle-wrapper.properties
+
       - name: Compilar mod
         working-directory: proyecto
         run: ./gradlew build --no-daemon
@@ -34,4 +39,5 @@ jobs:
           name: zombieapocalypse-jar
           path: proyecto/build/libs/*.jar
           if-no-files-found: error
+          
           
