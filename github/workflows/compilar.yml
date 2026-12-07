@@ -1,0 +1,47 @@
+
+name: Compilar ZombieApocalypse 1.4.1
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/compilar.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+
+      - name: Extraer código fuente nuevo
+        run: |
+          ZIP=$(find . -maxdepth 2 -name 'ZombieApocalypse_1.4.1_LISTO_PARA_GITHUB-1.zip' -print -quit)
+          if [ -z "$ZIP" ]; then
+            echo "No se encontró el ZIP"
+            exit 1
+          fi
+          mkdir source
+          unzip -q "$ZIP" -d source
+
+      - name: Compilar el mod
+        working-directory: source
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Guardar mod compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZombieApocalypse-1.4.1
+          path: source/build/libs/*.jar
+          if-no-files-found: error
+          
